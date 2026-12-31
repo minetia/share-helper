@@ -17,10 +17,11 @@ main{max-width:520px;margin:0 auto;padding:16px 16px 40px}h1{font-size:22px;marg
 { // 사진과 글은 주소의 # 뒤에 담겨 오고, # 뒤는 인터넷으로 나가지 않는다. 이 쪽지는 어디에도 접속하지 않는다(위의 보안 규칙이 막음)
 const $ = i => document.getElementById(i), say = t => { $('st').textContent = t; };   // 돌아갈 주소는 쪽지에 적어 두지 않고 부른 쪽이 # 뒤에 담아 줌
 const bin = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-async function one(f, t){
+async function one(f, t, tail){
   const im = await createImageBitmap(f), W = 1080, P = 44, H = Math.round(im.height * W / im.width), c = document.createElement('canvas'), x = c.getContext('2d'), fn = '34px "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', L = []; x.font = fn;
   let cut = false; for (const p of t.split('\n')) { let l = ''; for (const w of p.match(/\S+\s*|\s+/g) || ['']) { if (x.measureText(l + w.trimEnd()).width <= W - P * 2) { l += w; continue; } if (l.trim()) L.push(l); l = ''; for (const ch of w) { if (x.measureText(l + ch).width > W - P * 2) { L.push(l); l = ''; } l += ch; } } L.push(l); if (L.length > 18) { L.length = 18; L[17] = '… (나머지 글은 복사해 두었습니다)'; cut = true; break; } }
-  c.width = W; c.height = H + P * 2 + L.length * 50; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); x.fillStyle = '#14191d'; x.font = fn; x.textBaseline = 'top'; L.forEach((l, i) => x.fillText(l, P, H + P + i * 50));
+  if (tail) L.push('', tail);
+  c.width = W; c.height = H + P * 2 + L.length * 50; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, W, H); x.fillStyle = '#14191d'; x.font = fn; x.textBaseline = 'top'; L.forEach((l, i) => x.fillText(l, P, H + P + i * 50, W - P * 2));
   const b = await new Promise(k => c.toBlob(k, 'image/jpeg', .82)); if (!b) throw 0; const r = new File([b], 'photo.jpg', {type: 'image/jpeg'}); r.cut = cut; return r; }
 // 닫기는 누를 때만. 저절로 닫지 않음
 $('x').onclick = () => { window.close(); setTimeout(() => { $('x').textContent = '아래 ‹ 를 눌러 주십시오'; }, 400); };
@@ -52,7 +53,7 @@ if (gm) {
       $('go').onclick = () => send(o, two ? '넘겼습니다. 카카오톡에 하나만 갔으면 노란 단추로 다시 보내십시오.' : '고른 앱으로 넘겼습니다. 보내졌는지는 그 앱에서 확인해 주십시오.');
       // 카카오톡처럼 글을 버리는 앱: 글을 사진 밑에 적어 한 장으로. 누르자마자 공유 창이 열리게 미리 그려 둠
       if (two) { const b = document.createElement('button'); b.type = 'button'; b.className = 'go two'; b.id = 'go2'; b.innerHTML = '카카오톡<small>글을 사진 밑에 적은 그림 한 장</small>'; b.disabled = true; $('go').after(b);
-        const li = t.search(/▶ [^\n]*(?:\nhttps:|: [a-z.]+\/)|\[(살 수 있는 곳|더 알아보기)\]\n/), body = li < 0 ? t : t.slice(0, li).trim(), ln = li < 0 ? t : t.slice(li); one(f, body).then(g => { const lt = g.cut ? t : ln; b.disabled = false; b.onclick = () => { let c = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(lt).catch(() => {}); c = true; } } catch (e) {} send({files: [g]}, '한 장으로 넘겼습니다.' + (!c ? '' : g.cut ? ' 글 전체를 복사해 두었습니다. 카카오톡 대화창을 길게 눌러 붙여 넣으십시오.' : li < 0 ? ' 글도 복사해 두었으니, 필요하면 대화창에 붙여 넣으십시오.' : ' 링크를 복사해 두었습니다. 카카오톡 대화창을 길게 눌러 붙여 넣으십시오.')); }; }, () => b.remove()); }
+        const li = t.search(/▶ [^\n]*(?:\nhttps:|: [a-z.]+\/)|\[(살 수 있는 곳|더 알아보기)\]\n/), body = li < 0 ? t : t.slice(0, li).trim(), ln = li < 0 ? t : t.slice(li), sm = li < 0 ? null : ln.match(/^▶ (살 곳|정보) ?\(([^)]+)\)[\s\S]*?[?&]q=([^&\s]+)/), tail = sm ? '▶ ' + sm[1] + ': ' + sm[2] + '에서 "' + sm[3].replace(/\+/g, ' ') + '"' : ''; one(f, body, tail).then(g => { const lt = g.cut ? t : ln; b.disabled = false; b.onclick = () => { let c = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(lt).catch(() => {}); c = true; } } catch (e) {} if (li >= 0 && !$('go3')) { const k = document.createElement('button'); k.type = 'button'; k.id = 'go3'; k.className = 'go two'; k.innerHTML = (sm && sm[1] === '살 곳' ? '살 곳 링크도' : '링크도') + ' 카카오톡으로<small>사진을 보낸 뒤 누르고, 같은 방을 고르십시오</small>'; k.onclick = () => send({text: ln}, '링크를 넘겼습니다. 보내졌는지는 그 앱에서 확인해 주십시오.'); b.after(k); } send({files: [g]}, '한 장으로 넘겼습니다.' + (!c ? '' : g.cut ? ' 글 전체를 복사해 두었습니다. 카카오톡 대화창을 길게 눌러 붙여 넣으십시오.' : li < 0 ? ' 글도 복사해 두었으니, 필요하면 대화창에 붙여 넣으십시오.' : ' 이제 아래 새로 생긴 노란 단추를 누르면 링크도 갑니다. 링크는 복사도 해 두었으니 대화창에 붙여 넣으셔도 됩니다.')); }; }, () => b.remove()); }
     }
   }
 }
