@@ -38,8 +38,8 @@ if (gm) {
     const o = {}; if (f) o.files = [f]; if (t) o.text = t; let ok = false; try { ok = !!(navigator.share && navigator.canShare && navigator.canShare(o)); } catch (e) {}
     if (!ok) say('이 브라우저는 공유 창이 없습니다. 크롬이나 삼성 인터넷에서 열어 주십시오.');
     else {
-      // 넘긴 뒤에는 이 창을 닫아 프롬프트로 바로 돌아가게 함(새 창으로 열렸고 앞 기록이 없을 때만 브라우저가 닫아 줌)
-      const send = async (x, done) => { try { await navigator.share(x); say(done + ' 이 창은 닫으셔도 됩니다.'); setTimeout(() => window.close(), 700); } catch (e) { say(e && e.name === 'AbortError' ? '보내지 않고 닫았습니다.' : '공유 창을 열지 못했습니다. 다시 눌러 주십시오.'); } }, two = f && t;
+      // 창을 저절로 닫지 않음: 주군 폰에서 프롬프트까지 함께 꺼졌음(12-31)
+      const send = async (x, done) => { try { await navigator.share(x); say(done); } catch (e) { say(e && e.name === 'AbortError' ? '보내지 않고 닫았습니다.' : '공유 창을 열지 못했습니다. 다시 눌러 주십시오.'); } }, two = f && t;
       $('go').textContent = two ? '텔레그램·듀보·왓츠앱' : '보낼 앱 고르기'; $('go').hidden = false; $('nt').textContent = two ? '위는 사진과 글을 따로 넘깁니다. 카카오톡은 글을 받지 않아, 아래 단추로 글을 사진 밑에 적어 한 장으로 보냅니다.' : '폰에 깔린 앱이 나옵니다. 방은 그 앱에서 고르십니다.';
       $('go').onclick = () => send(o, '고른 앱으로 넘겼습니다. 보내졌는지는 그 앱에서 확인해 주십시오.');
       // 카카오톡처럼 글을 버리는 앱: 글을 사진 밑에 적어 한 장으로. 누르자마자 공유 창이 열리게 미리 그려 둠
