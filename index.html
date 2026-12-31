@@ -46,7 +46,7 @@ if (gm) {
       $('go').onclick = () => send(o, two ? '넘겼습니다. 카카오톡에 하나만 갔으면 위의 노란 단추로 다시 보내십시오.' : '고른 앱으로 넘겼습니다. 보내졌는지는 그 앱에서 확인해 주십시오.');
       // 카카오톡처럼 글을 버리는 앱: 글을 사진 밑에 적어 한 장으로. 누르자마자 공유 창이 열리게 미리 그려 둠
       if (two) { const b = document.createElement('button'); b.type = 'button'; b.className = 'go two'; b.id = 'go2'; b.textContent = '카카오톡·인스타그램으로'; b.disabled = true; $('go').before(b); $('go').classList.add('gap');
-        const li = t.search(/\[(살 수 있는 곳|더 알아보기)\]\n/), body = li < 0 ? t : t.slice(0, li).trim(), lt = li < 0 ? t : t.slice(li); one(f, body).then(g => { b.disabled = false; b.onclick = () => { let c = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(lt).catch(() => {}); c = true; } } catch (e) {} send({files: [g]}, '한 장으로 넘겼습니다.' + (!c ? '' : li < 0 ? ' 글도 복사해 두었으니, 필요하면 대화창에 붙여 넣으십시오.' : ' 링크를 복사해 두었습니다. 카카오톡 대화창을 길게 눌러 붙여 넣으십시오.')); }; }, () => b.remove()); }
+        const li = t.search(/▶ [^\n]*\nhttps:|\[(살 수 있는 곳|더 알아보기)\]\n/), body = li < 0 ? t : t.slice(0, li).trim(), lt = li < 0 ? t : t.slice(li); one(f, body).then(g => { b.disabled = false; b.onclick = () => { let c = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(lt).catch(() => {}); c = true; } } catch (e) {} send({files: [g]}, '한 장으로 넘겼습니다.' + (!c ? '' : li < 0 ? ' 글도 복사해 두었으니, 필요하면 대화창에 붙여 넣으십시오.' : ' 링크를 복사해 두었습니다. 카카오톡 대화창을 길게 눌러 붙여 넣으십시오.')); }; }, () => b.remove()); }
     }
   }
 }
