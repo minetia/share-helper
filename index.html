@@ -6,8 +6,8 @@
 :root{color-scheme:light dark;--b:light-dark(#fff,#10181d);--i:light-dark(#14191d,#eef2f4);--s:light-dark(#56616a,#a3b0b8)}
 *{box-sizing:border-box}body{margin:0;background:var(--b);color:var(--i);font:17px/1.6 "Pretendard","Noto Sans KR",sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px 16px 40px}h1{font-size:22px;margin:4px 0 12px}
-#pic{display:block;max-width:100%;max-height:56vh;margin:0 auto 14px;border:1px solid #8886}#txt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
-.go{display:block;width:100%;min-height:60px;border:0;background:#d9150d;color:#fff;font:700 20px/1.3 inherit;font-family:inherit;text-align:center;text-decoration:none;padding:16px;cursor:pointer}.go:disabled{opacity:.6}.two{margin-top:12px;background:#fee500;color:#191600}
+#pic{display:block;max-width:100%;max-height:30vh;margin:0 auto 14px;border:1px solid #8886}#txt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+.go{display:block;width:100%;min-height:60px;border:0;background:#d9150d;color:#fff;font-family:inherit;font-weight:700;font-size:20px;line-height:1.3;text-align:center;text-decoration:none;padding:16px;cursor:pointer}.go:disabled{opacity:.6}.gap{margin-top:12px}.two{background:#fee500;color:#191600}
 .go:focus-visible,label:focus-within{outline:3px solid #3b82f6;outline-offset:2px}#st{min-height:1.6em}.sub{color:var(--s);font-size:15px}[hidden]{display:none!important}
 </style></head><body><main>
 <h1 id="h">사진 도우미</h1><img id="pic" alt="보낼 그림" hidden><p id="txt" hidden></p>
@@ -34,16 +34,16 @@ if (gm) {
   let f = null, t = ''; try { const q = new URLSearchParams(h), i = q.get('i'), x = q.get('t'); if (x) t = new TextDecoder().decode(bin(x)); if (i) { const b = bin(i); if (b[0] === 0xff && b[1] === 0xd8) f = new File([b], 'photo.jpg', {type: 'image/jpeg'}); } } catch (e) {}
   if (!f && !t) { $('h').textContent = '보낼 것이 없습니다';  say('프롬프트의 카메라 기록에서 [보내기]를 눌러 주십시오.'); }
   else {
-    $('h').textContent = '보내기'; if (f) { $('pic').src = URL.createObjectURL(f); $('pic').hidden = false; } else { $('txt').textContent = t; $('txt').hidden = false; }
+    $('h').textContent = f && t ? '어디로 보내십니까?' : '보내기'; if (f) { $('pic').src = URL.createObjectURL(f); $('pic').hidden = false; } else { $('txt').textContent = t; $('txt').hidden = false; }
     const o = {}; if (f) o.files = [f]; if (t) o.text = t; let ok = false; try { ok = !!(navigator.share && navigator.canShare && navigator.canShare(o)); } catch (e) {}
     if (!ok) say('이 브라우저는 공유 창이 없습니다. 크롬이나 삼성 인터넷에서 열어 주십시오.');
     else {
       // 창을 저절로 닫지 않음: 주군 폰에서 프롬프트까지 함께 꺼졌음(12-31)
       const send = async (x, done) => { try { await navigator.share(x); say(done); } catch (e) { say(e && e.name === 'AbortError' ? '보내지 않고 닫았습니다.' : '공유 창을 열지 못했습니다. 다시 눌러 주십시오.'); } }, two = f && t;
-      $('go').textContent = two ? '텔레그램·듀보·왓츠앱' : '보낼 앱 고르기'; $('go').hidden = false; $('nt').textContent = two ? '위는 사진과 글을 따로 넘깁니다. 카카오톡은 글을 받지 않아, 아래 단추로 글을 사진 밑에 적어 한 장으로 보냅니다.' : '폰에 깔린 앱이 나옵니다. 방은 그 앱에서 고르십니다.';
-      $('go').onclick = () => send(o, '고른 앱으로 넘겼습니다. 보내졌는지는 그 앱에서 확인해 주십시오.');
+      $('go').textContent = two ? '텔레그램·듀보·왓츠앱으로' : '보낼 앱 고르기'; $('go').hidden = false; $('nt').textContent = two ? '둘 다 사진과 글이 같이 갑니다. 카카오톡은 사진과 글을 함께 받으면 하나를 버려서, 글을 사진 밑에 적어 한 장으로 보냅니다.' : '폰에 깔린 앱이 나옵니다. 방은 그 앱에서 고르십니다.';
+      $('go').onclick = () => send(o, two ? '넘겼습니다. 카카오톡에 하나만 갔으면 위의 노란 단추로 다시 보내십시오.' : '고른 앱으로 넘겼습니다. 보내졌는지는 그 앱에서 확인해 주십시오.');
       // 카카오톡처럼 글을 버리는 앱: 글을 사진 밑에 적어 한 장으로. 누르자마자 공유 창이 열리게 미리 그려 둠
-      if (two) { const b = document.createElement('button'); b.type = 'button'; b.className = 'go two'; b.id = 'go2'; b.textContent = '카카오톡·인스타그램'; b.disabled = true; $('go').after(b);
+      if (two) { const b = document.createElement('button'); b.type = 'button'; b.className = 'go two'; b.id = 'go2'; b.textContent = '카카오톡·인스타그램으로'; b.disabled = true; $('go').before(b); $('go').classList.add('gap');
         one(f, t).then(g => { b.disabled = false; b.onclick = () => { let c = false; try { if (navigator.clipboard) { navigator.clipboard.writeText(t).catch(() => {}); c = true; } } catch (e) {} send({files: [g]}, '한 장으로 넘겼습니다.' + (c ? ' 글도 복사해 두었으니, 필요하면 대화창에 붙여 넣으십시오.' : '')); }; }, () => b.remove()); }
     }
   }
